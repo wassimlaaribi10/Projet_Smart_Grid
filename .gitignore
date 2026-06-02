@@ -1,0 +1,6 @@
+smartgrid_env/
+__pycache__/
+*.pyc
+*.pth
+*.pt
+*.h5
