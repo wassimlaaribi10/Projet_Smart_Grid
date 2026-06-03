@@ -1,6 +1,24 @@
+# Virtual environment
 smartgrid_env/
+venv/
+env/
+
+# Python cache
 __pycache__/
 *.pyc
-*.pth
-*.pt
-*.h5
+*.pyo
+
+# Kaggle cache
+.kaggle/
+.cache/
+
+# Fichiers de logs et images générées
+*.png
+*.log
+
+# Notebooks (si vous en avez)
+.ipynb_checkpoints/
+*.ipynb
+
+# Fichiers de configuration sensibles
+*.env
