@@ -20,7 +20,7 @@ from models.gcn_lstm import GCN_LSTM
 # ================= PARAMÈTRES =================
 NUM_NODES = 20              # Nombre de compteurs utilisés (max 40)
 WINDOW_SIZE = 24            # Nombre d'heures d'historique (24 = 1 jour)
-HORIZON = 1                 # Prédiction à 1 heure dans le futur
+HORIZON = 1                # Prédiction à 1 heure dans le futur
 BATCH_SIZE = 64             # Taille des lots
 EPOCHS_LSTM = 100           # Nombre d'époques pour le LSTM
 EPOCHS_GCN = 5              # Pour le GCN+LSTM (peu d'époques car le modèle est simple)
@@ -105,36 +105,31 @@ lstm_model = train_lstm(lstm_model, train_loader, val_loader, epochs=EPOCHS_LSTM
 # ================= 6. CONSTRUCTION DU GRAPHE (basé sur les régions) =================
 print("\n--- Construction du graphe basé sur la région ---")
 
-# Regrouper les indices des nœuds par région
 nodes_by_region = defaultdict(list)
 for node_id, region in node_to_region.items():
     nodes_by_region[region].append(node_id)
 print(f"Groupement par région : {dict(nodes_by_region)}")
 
-# Création des arêtes : connexion complète entre tous les nœuds d'une même région
 edge_index = []
 edge_weight = []
 
 for region, nodes in nodes_by_region.items():
-    # Connecter chaque paire (i,j) avec i<j, dans les deux sens
+    # Connecter chaque paire (i<j) dans les deux sens
     for i in range(len(nodes)):
         for j in range(i+1, len(nodes)):
             edge_index.append([nodes[i], nodes[j]])
             edge_index.append([nodes[j], nodes[i]])
             edge_weight.append(1.0)
             edge_weight.append(1.0)
-    # Ajout des self-loops pour la normalisation (poids 0.25)
-    for node in nodes:
-        edge_index.append([node, node])
-        edge_weight.append(0.25)
+    # NE PAS AJOUTER DE SELF-LOOPS ICI (supprimez les lignes avec append([node, node]))
 
-# Conversion en tenseurs
 edge_index = torch.tensor(edge_index, dtype=torch.long).t().contiguous()
 edge_weight = torch.tensor(edge_weight, dtype=torch.float)
-print(f"Nombre total d'arêtes (avec auto-boucles) : {edge_index.shape[1]}")
+print(f"Nombre d'arêtes (sans auto-boucles) : {edge_index.shape[1]}")
 
-# Normalisation symétrique de la matrice d'adjacence
+# Normalisation (ajoute les self-loops avec fill_value=1.0 et normalise)
 edge_index, edge_weight = normalize_adjacency(edge_index, edge_weight, NUM_NODES)
+print(f"Nombre total d'arêtes (avec auto-boucles) : {edge_index.shape[1]}")
 
 
 # ================= 6bis. VISUALISATION AMÉLIORÉE DU GRAPHE =================
@@ -174,7 +169,7 @@ edge_labels = {(u, v): f"{d['weight']:.2f}" for u, v, d in edges}
 nx.draw_networkx_edge_labels(G, pos, edge_labels=edge_labels, font_size=8)
 
 # Mettre en évidence les voisins d'un nœud spécifique (par exemple nœud 0)
-node_interet = 19
+node_interet = 0
 voisins = list(G.neighbors(node_interet))
 couleur_voisins = 'red'
 nx.draw_networkx_nodes(G, pos, nodelist=[node_interet], node_color='orange', node_size=800)
@@ -296,7 +291,7 @@ print(f"GCN+LSTM -> MAE: {mae_gcn:.4f}, RMSE: {rmse_gcn:.4f}")
 y_pred_rf_aligned = y_pred_rf[WINDOW_SIZE+HORIZON-1:]
 
 # ================= 9. MÉTRIQUES EN KWH RÉELS =================
-node_id = 19
+node_id = 0
 y_test_kwh = scaler_y.inverse_transform(y_test_aligned)[:, node_id]
 y_pred_rf_kwh = scaler_y.inverse_transform(y_pred_rf_aligned)[:, node_id]
 y_pred_lstm_kwh = scaler_y.inverse_transform(y_pred_lstm)[:, node_id]
@@ -325,7 +320,7 @@ plt.savefig('comparaison_kwh_reels.png', dpi=150)
 plt.show()
 
 # ================= 9bis. AFFICHAGE DES PRÉDICTIONS ET ERREURS =================
-node_id = 19
+node_id = 0
 n_afficher = 20  # nombre de pas de temps à afficher
 
 print("\n--- Comparaison des prédictions et erreurs absolues (nœud 0) ---")
