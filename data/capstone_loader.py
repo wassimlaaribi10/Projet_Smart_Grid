@@ -75,6 +75,7 @@ def load_capstone_dataset(num_nodes=20, max_years=None):
     
     # On fusionne les consommations des 20 compteurs avec les features communes (jointure sur l'index)
     df_final = consumption_pivot.join(df_features, how='inner')
+    print(df_final.head(3))
     
     # Suppression des lignes contenant des valeurs manquantes (NaN)
     before = len(df_final)

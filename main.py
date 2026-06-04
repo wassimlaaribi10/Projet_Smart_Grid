@@ -20,7 +20,7 @@ from models.gcn_lstm import GCN_LSTM
 # ================= PARAMÈTRES =================
 NUM_NODES = 20              # Nombre de compteurs utilisés (max 40)
 WINDOW_SIZE = 24            # Nombre d'heures d'historique (24 = 1 jour)
-HORIZON = 1                # Prédiction à 1 heure dans le futur
+HORIZON = 1               # Prédiction à 1 heure dans le futur
 BATCH_SIZE = 64             # Taille des lots
 EPOCHS_LSTM = 100           # Nombre d'époques pour le LSTM
 EPOCHS_GCN = 5              # Pour le GCN+LSTM (peu d'époques car le modèle est simple)
